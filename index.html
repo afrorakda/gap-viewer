@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gap Viewer</title>
+    
+    <link rel="icon" href="image_89.png">
+    <link rel="apple-touch-icon" href="image_89.png">
+
+    <style>
+        :root {
+            --main: #333;
+            --bg: #fff;
+            --accent: #ccc;
+            --input-bg: #fafafa;
+            --radius: 15px;
+            --text-gray: #666;
+            --gap-val: 24px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden; /* 背景グリッドのため */
+        }
+
+        /* 全画面背景グリッド */
+        #grid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: var(--gap-val);
+            padding: var(--gap-val);
+            box-sizing: border-box;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .grid-block {
+            background: #f0f0f0;
+            border-radius: 8px;
+            width: 100%;
+            aspect-ratio: 1/1;
+            opacity: 0.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 操作パネル */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid var(--accent);
+        }
+
+        h1 { font-size: 2rem; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -1px; }
+        .subtitle { font-size: 0.9rem; color: var(--text-gray); font-weight: 600; margin-bottom: 25px; }
+
+        .base-config {
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #eee;
+        }
+        .base-label { font-size: 0.8rem; font-weight: 800; color: var(--text-gray); text-transform: uppercase; }
+        .step-control { display: flex; align-items: center; gap: 10px; }
+        .step-btn {
+            padding: 8px 15px; border-radius: 8px; border: none;
+            background: var(--main); color: #fff; font-size: 0.8rem; font-weight: 800;
+            cursor: pointer;
+        }
+
+        .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .input-group { flex: 1; position: relative; text-align: left; }
+        .input-label { font-size: 0.85rem; font-weight: 800; color: var(--main); margin-left: 5px; margin-bottom: 6px; display: block; }
+        
+        input {
+            width: 100%;
+            padding: 18px 12px;
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            background: #fff;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--main) !important;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .copy-banner {
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 2px dashed var(--accent);
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .copy-banner:active { transform: scale(0.98); background: #eee; }
+
+        #toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--main); color: #fff;
+            padding: 12px 24px; border-radius: 20px; font-size: 0.9rem; font-weight: 700;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 1000;
+        }
+
+        footer { margin-top: auto; padding-top: 40px; font-size: 12px; color: #777; line-height: 1.8; font-weight: 500; }
+        footer a { color: inherit; text-decoration: underline; }
+        .footer-btns { margin-top: 30px; }
+        .kofi-btn {
+            display: inline-block; background: var(--main); color: #fff;
+            padding: 14px 28px; border-radius: var(--radius);
+            text-decoration: none; font-weight: bold; font-size: 15px; margin-bottom: 15px;
+        }
+        .home-btn {
+            display: block; width: 70%; margin: 0 auto; background: var(--accent);
+            color: var(--main); border: none; padding: 12px;
+            border-radius: var(--radius); font-weight: 800; font-size: 14px; cursor: pointer;
+        }
+
+        #modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-content {
+            background: #fff; width: 85%; max-width: 340px; padding: 35px;
+            border-radius: var(--radius); text-align: left; position: relative;
+        }
+        .close-x { position: absolute; top: 15px; right: 20px; font-size: 24px; color: #888; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="grid-bg"></div>
+<div id="toast">Copied!</div>
+
+<div class="container">
+    <div class="control-panel">
+        <h1>Gap Viewer</h1>
+        <p class="subtitle">Visualize spacing rhythm instantly.</p>
+
+        <div class="base-config">
+            <span class="base-label">8px Step</span>
+            <div class="step-control">
+                <button class="step-btn" onclick="stepGap(-8)">-8</button>
+                <button class="step-btn" onclick="stepGap(8)">+8</button>
+            </div>
+        </div>
+
+        <div class="input-row">
+            <div class="input-group">
+                <span class="input-label">Pixels (px)</span>
+                <input type="number" id="pxInput" value="24" oninput="updateGap('px')">
+            </div>
+            <div class="input-group">
+                <span class="input-label">REM (16px base)</span>
+                <input type="number" id="remInput" value="1.5" step="0.1" oninput="updateGap('rem')">
+            </div>
+        </div>
+
+        <div class="copy-banner" id="copyCode" onclick="copyCSS()">
+            gap: 24px;
+        </div>
+    </div>
+
+    <div class="footer-btns">
+        <a href="https://ko-fi.com/afrorakda" target="_blank" class="kofi-btn">☕️buy me a coffee</a>
+        <button class="home-btn" onclick="showModal()">Add to Home Screen</button>
+    </div>
+
+    <footer>
+        <div>No login / No tracking / No ads / Browser only</div>
+        <div><a href="https://afrorakda.com/privacy/">Privacy Policy</a> / afrorakda © 2026</div>
+    </footer>
+</div>
+
+<div id="modal" onclick="hideModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-x" onclick="hideModal()">×</span>
+        <h3>📱 Install</h3>
+        <p>Add to your home screen.</p>
+        <p>🍏 <strong>iPhone (Safari):</strong><br>Tap Share, then Add to Home Screen.</p>
+        <p>🤖 <strong>Android (Chrome):</strong><br>Tap Menu (⋮), then Add to Home Screen.</p>
+    </div>
+</div>
+
+<script>
+    const pxInput = document.getElementById('pxInput');
+    const remInput = document.getElementById('remInput');
+    const gridBg = document.getElementById('grid-bg');
+    const copyCode = document.getElementById('copyCode');
+    const toast = document.getElementById('toast');
+
+    function initGrid() {
+        gridBg.innerHTML = '';
+        for (let i = 0; i < 60; i++) {
+            const block = document.createElement('div');
+            block.className = 'grid-block';
+            gridBg.appendChild(block);
+        }
+    }
+
+    function updateGap(type) {
+        let pxVal;
+        if (type === 'px') {
+            pxVal = parseFloat(pxInput.value) || 0;
+            remInput.value = (pxVal / 16).toFixed(3);
+        } else {
+            let remVal = parseFloat(remInput.value) || 0;
+            pxVal = Math.round(remVal * 16);
+            pxInput.value = pxVal;
+        }
+        
+        applyGap(pxVal);
+    }
+
+    function stepGap(delta) {
+        let current = parseInt(pxInput.value) || 0;
+        let next = current + delta;
+        if (next < 0) next = 0;
+        pxInput.value = next;
+        updateGap('px');
+    }
+
+    function applyGap(val) {
+        document.documentElement.style.setProperty('--gap-val', val + 'px');
+        copyCode.innerText = `gap: ${val}px;`;
+    }
+
+    async function copyCSS() {
+        try {
+            await navigator.clipboard.writeText(copyCode.innerText);
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 1500);
+        } catch (err) {}
+    }
+
+    function showModal() { document.getElementById('modal').style.display = 'flex'; }
+    function hideModal() { document.getElementById('modal').style.display = 'none'; }
+
+    initGrid();
+    applyGap(24);
+</script>
+
+</body>
+</html>
