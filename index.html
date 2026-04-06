@@ -16,7 +16,15 @@
             --input-bg: #fafafa;
             --radius: 15px;
             --text-gray: #666;
-            --gap-val: 24px;
+            --gap-px: 24;
+        }
+
+        /* 選択と長押しメニューの禁止 */
+        * {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            box-sizing: border-box;
         }
 
         body {
@@ -28,82 +36,81 @@
             justify-content: center;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
-            overflow: hidden; /* 背景グリッドのため */
+            overflow: hidden;
+            position: relative;
         }
 
-        /* 全画面背景グリッド */
-        #grid-bg {
+        /* 背景グリッド：確実に背後に配置 */
+        #grid-layer {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: var(--gap-val);
-            padding: var(--gap-val);
-            box-sizing: border-box;
             z-index: 1;
+            padding: calc(var(--gap-px) * 1px);
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: calc(var(--gap-px) * 1px);
             pointer-events: none;
         }
 
         .grid-block {
-            background: #f0f0f0;
+            background: #eee;
+            border: 1px solid #ddd;
             border-radius: 8px;
             width: 100%;
             aspect-ratio: 1/1;
-            opacity: 0.5;
+            opacity: 0.6;
         }
 
         .container {
             width: 100%;
             max-width: 420px;
             padding: 40px 20px;
-            box-sizing: border-box;
-            text-align: center;
-            position: relative;
-            z-index: 10;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            position: relative;
+            z-index: 10; /* グリッドより前面 */
         }
 
-        /* 操作パネル */
         .control-panel {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             padding: 30px 20px;
             border-radius: var(--radius);
             box-shadow: 0 10px 40px rgba(0,0,0,0.1);
             border: 1px solid var(--accent);
+            text-align: center;
         }
 
-        h1 { font-size: 2rem; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -1px; }
+        h1 { font-size: 2rem; font-weight: 800; margin: 0 0 5px 0; letter-spacing: -1px; }
         .subtitle { font-size: 0.9rem; color: var(--text-gray); font-weight: 600; margin-bottom: 25px; }
 
-        .base-config {
-            background: var(--input-bg);
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 20px;
+        /* 大型ステップボタン */
+        .step-panel {
             display: flex;
+            justify-content: center;
             align-items: center;
-            justify-content: space-between;
-            border: 1px solid #eee;
+            gap: 20px;
+            margin-bottom: 25px;
         }
-        .base-label { font-size: 0.8rem; font-weight: 800; color: var(--text-gray); text-transform: uppercase; }
-        .step-control { display: flex; align-items: center; gap: 10px; }
         .step-btn {
-            padding: 8px 15px; border-radius: 8px; border: none;
-            background: var(--main); color: #fff; font-size: 0.8rem; font-weight: 800;
-            cursor: pointer;
+            width: 60px; height: 60px; border-radius: 12px; border: none;
+            background: var(--main); color: #fff; font-size: 1.2rem; font-weight: 800;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            /* ズーム防止 */
+            touch-action: manipulation;
         }
+        .step-btn:active { transform: scale(0.9); opacity: 0.8; }
+        .step-label { font-size: 0.75rem; font-weight: 800; color: var(--text-gray); text-transform: uppercase; }
 
-        .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; }
         .input-group { flex: 1; position: relative; text-align: left; }
-        .input-label { font-size: 0.85rem; font-weight: 800; color: var(--main); margin-left: 5px; margin-bottom: 6px; display: block; }
+        .input-label { font-size: 0.8rem; font-weight: 800; color: var(--main); margin-left: 5px; margin-bottom: 6px; display: block; }
         
         input {
             width: 100%;
-            padding: 18px 12px;
+            padding: 18px 35px 18px 12px;
             border: 2px solid var(--accent);
             border-radius: 12px;
             background: #fff;
@@ -113,32 +120,42 @@
             box-sizing: border-box;
             outline: none;
             -webkit-appearance: none;
+            -webkit-text-fill-color: var(--main) !important;
         }
 
+        .clear-btn {
+            position: absolute; right: 8px; bottom: 12px;
+            background: none; border: none; color: #ccc;
+            font-size: 1.2rem; font-weight: 800; cursor: pointer; padding: 5px;
+        }
+
+        /* コピーバナーとトースト */
+        .copy-wrapper { position: relative; width: 100%; margin-top: 10px; }
         .copy-banner {
             background: var(--input-bg);
-            padding: 15px;
+            padding: 18px;
             border-radius: 12px;
-            font-family: monospace;
-            font-size: 0.95rem;
-            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.1rem;
+            font-weight: 800;
             cursor: pointer;
             border: 2px dashed var(--accent);
-            margin-top: 10px;
             transition: all 0.2s;
+            pointer-events: auto;
         }
-        .copy-banner:active { transform: scale(0.98); background: #eee; }
+        .copy-banner:active { transform: scale(0.97); background: #eee; }
 
-        #toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+        .toast-local {
+            position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
             background: var(--main); color: #fff;
-            padding: 12px 24px; border-radius: 20px; font-size: 0.9rem; font-weight: 700;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 1000;
+            padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 800;
+            opacity: 0; transition: opacity 0.2s; pointer-events: none;
         }
+        .toast-local.active { opacity: 1; }
 
-        footer { margin-top: auto; padding-top: 40px; font-size: 12px; color: #777; line-height: 1.8; font-weight: 500; }
+        footer { margin-top: auto; padding-top: 40px; text-align: center; font-size: 12px; color: #777; line-height: 1.8; font-weight: 500; }
         footer a { color: inherit; text-decoration: underline; }
-        .footer-btns { margin-top: 30px; }
+        .footer-btns { margin-top: 30px; text-align: center; }
         .kofi-btn {
             display: inline-block; background: var(--main); color: #fff;
             padding: 14px 28px; border-radius: var(--radius);
@@ -157,41 +174,43 @@
         .modal-content {
             background: #fff; width: 85%; max-width: 340px; padding: 35px;
             border-radius: var(--radius); text-align: left; position: relative;
+            color: var(--main);
         }
         .close-x { position: absolute; top: 15px; right: 20px; font-size: 24px; color: #888; cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div id="grid-bg"></div>
-<div id="toast">Copied!</div>
+<div id="grid-layer"></div>
 
 <div class="container">
     <div class="control-panel">
         <h1>Gap Viewer</h1>
         <p class="subtitle">Visualize spacing rhythm instantly.</p>
 
-        <div class="base-config">
-            <span class="base-label">8px Step</span>
-            <div class="step-control">
-                <button class="step-btn" onclick="stepGap(-8)">-8</button>
-                <button class="step-btn" onclick="stepGap(8)">+8</button>
-            </div>
+        <div class="step-label">8px Step Adjustment</div>
+        <div class="step-panel">
+            <button class="step-btn" onclick="stepGap(-8)">-8</button>
+            <button class="step-btn" onclick="stepGap(8)">+8</button>
         </div>
 
         <div class="input-row">
             <div class="input-group">
                 <span class="input-label">Pixels (px)</span>
-                <input type="number" id="pxInput" value="24" oninput="updateGap('px')">
+                <input type="number" id="pxInput" value="24" inputmode="decimal" oninput="updateGap('px')">
+                <button class="clear-btn" onclick="clearAll()">×</button>
             </div>
             <div class="input-group">
-                <span class="input-label">REM (16px base)</span>
-                <input type="number" id="remInput" value="1.5" step="0.1" oninput="updateGap('rem')">
+                <span class="input-label">REM (16px)</span>
+                <input type="number" id="remInput" value="1.5" step="0.1" inputmode="decimal" oninput="updateGap('rem')">
             </div>
         </div>
 
-        <div class="copy-banner" id="copyCode" onclick="copyCSS()">
-            gap: 24px;
+        <div class="copy-wrapper">
+            <div class="toast-local" id="toast">Copied!</div>
+            <div class="copy-banner" id="copyCode" onclick="copyCSS()">
+                gap: 24px;
+            </div>
         </div>
     </div>
 
@@ -219,16 +238,17 @@
 <script>
     const pxInput = document.getElementById('pxInput');
     const remInput = document.getElementById('remInput');
-    const gridBg = document.getElementById('grid-bg');
+    const gridLayer = document.getElementById('grid-layer');
     const copyCode = document.getElementById('copyCode');
     const toast = document.getElementById('toast');
 
+    // グリッドブロックを大量に生成
     function initGrid() {
-        gridBg.innerHTML = '';
-        for (let i = 0; i < 60; i++) {
+        gridLayer.innerHTML = '';
+        for (let i = 0; i < 100; i++) {
             const block = document.createElement('div');
             block.className = 'grid-block';
-            gridBg.appendChild(block);
+            gridLayer.appendChild(block);
         }
     }
 
@@ -242,7 +262,6 @@
             pxVal = Math.round(remVal * 16);
             pxInput.value = pxVal;
         }
-        
         applyGap(pxVal);
     }
 
@@ -255,23 +274,30 @@
     }
 
     function applyGap(val) {
-        document.documentElement.style.setProperty('--gap-val', val + 'px');
+        document.documentElement.style.setProperty('--gap-px', val);
         copyCode.innerText = `gap: ${val}px;`;
+    }
+
+    function clearAll() {
+        pxInput.value = '';
+        remInput.value = '';
+        pxInput.focus();
     }
 
     async function copyCSS() {
         try {
             await navigator.clipboard.writeText(copyCode.innerText);
-            toast.style.opacity = '1';
-            setTimeout(() => toast.style.opacity = '0', 1500);
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 1500);
         } catch (err) {}
     }
 
     function showModal() { document.getElementById('modal').style.display = 'flex'; }
     function hideModal() { document.getElementById('modal').style.display = 'none'; }
 
+    // 初期化
     initGrid();
-    applyGap(24);
+    updateGap('px');
 </script>
 
 </body>
