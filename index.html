@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Gap Viewer</title>
     
     <link rel="icon" href="image_89.png">
@@ -30,7 +30,7 @@
             color: var(--main);
             margin: 0;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
             overflow: hidden;
@@ -51,11 +51,12 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: calc(var(--gap-px) * 1px);
+            padding-bottom: 350px; /* パネルに隠れないための余白 */
         }
 
         .grid-block {
-            background: #e0e0e0;
-            border: 2px solid #bbb;
+            background: #e5e5e5;
+            border: 2px solid #ccc;
             border-radius: 8px;
             width: 100%;
             aspect-ratio: 1/1;
@@ -66,82 +67,95 @@
             padding: 10px;
         }
 
-        /* プレビューコンテンツ */
-        .preview-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: bold; color: #888; }
+        .preview-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: bold; color: #999; }
         .grid-block.type-text .preview-content::after { content: 'Lorem ipsum dolor sit amet, consectetur adipiscing.'; }
-        .grid-block.type-image { background: #ccc; border-color: #999; }
+        .grid-block.type-image { background: #d0d0d0; border-color: #bbb; }
         .grid-block.type-image .preview-content::after { content: 'IMAGE'; font-size: 14px; opacity: 0.5; }
 
-        .container {
-            width: 100%;
-            max-width: 420px;
-            padding: 15px;
-            position: relative;
+        /* ボトム・コントロールセンター */
+        .bottom-ui {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
             z-index: 10;
+            padding: 10px 15px calc(15px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, rgba(255,255,255,1) 80%, rgba(255,255,255,0));
             pointer-events: none;
         }
 
-        /* 極小化したコントロールパネル */
         .control-panel {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             padding: 15px;
             border-radius: var(--radius);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            box-shadow: 0 -5px 30px rgba(0,0,0,0.1);
             border: 1px solid var(--accent);
             pointer-events: auto;
+            max-width: 420px;
+            margin: 0 auto;
         }
 
-        .header-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
-        h1 { font-size: 1.1rem; font-weight: 900; margin: 0; letter-spacing: -0.5px; }
-        .subtitle { font-size: 0.7rem; color: #888; font-weight: 700; margin: 0; }
+        .header-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+        h1 { font-size: 1rem; font-weight: 900; margin: 0; letter-spacing: -0.5px; }
+        .subtitle { font-size: 0.65rem; color: #999; font-weight: 700; margin: 0; }
 
-        .flex-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .flex-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 
-        /* 大型ステップボタン */
         .step-btn {
-            flex: 1; height: 44px; border-radius: 10px; border: none;
-            background: var(--main); color: #fff; font-size: 1rem; font-weight: 800;
+            flex: 1; height: 46px; border-radius: 10px; border: none;
+            background: var(--main); color: #fff; font-size: 1.1rem; font-weight: 800;
             cursor: pointer; touch-action: manipulation;
         }
         .step-btn:active { transform: scale(0.95); }
 
-        .input-group { flex: 2; position: relative; }
+        .input-group { flex: 1.5; position: relative; }
         input {
             width: 100%; padding: 12px 35px 12px 10px;
             border: 2px solid var(--accent); border-radius: 10px;
-            font-size: 1rem; font-weight: 800; outline: none;
+            font-size: 1.1rem; font-weight: 800; color: var(--main); outline: none;
+            background: #fff; -webkit-appearance: none;
         }
-        .clear-btn { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #ccc; font-size: 1.2rem; cursor: pointer; }
+        .clear-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #ccc; font-size: 1.3rem; cursor: pointer; }
 
-        /* Content & Scroll Switch */
-        .switch-row { display: flex; gap: 5px; margin-bottom: 12px; }
+        .switch-row { display: flex; gap: 5px; margin-bottom: 10px; }
         .toggle-btn {
-            flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid var(--accent);
-            background: #fff; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+            flex: 1; padding: 10px 0; border-radius: 8px; border: 1px solid var(--accent);
+            background: #fff; font-size: 0.65rem; font-weight: 800; cursor: pointer;
         }
         .toggle-btn.active { background: var(--main); color: #fff; border-color: var(--main); }
 
-        /* Copy Button */
         .copy-wrapper { position: relative; }
         .copy-btn {
-            width: 100%; background: #f0f0f0; padding: 12px; border-radius: 10px;
-            font-family: monospace; font-size: 0.9rem; font-weight: 800;
+            width: 100%; background: #f8f8f8; padding: 12px; border-radius: 10px;
+            font-family: ui-monospace, monospace; font-size: 0.9rem; font-weight: 800;
             border: 1px solid var(--accent); text-align: center; cursor: pointer;
         }
-        .copy-btn:active { background: #e0e0e0; }
         
         .toast-local {
-            position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%);
             background: var(--main); color: #fff; padding: 6px 15px;
             border-radius: 20px; font-size: 0.75rem; font-weight: 800;
             opacity: 0; transition: opacity 0.2s; pointer-events: none;
         }
         .toast-local.active { opacity: 1; }
 
-        footer { margin-top: 20px; text-align: center; font-size: 10px; color: #aaa; font-weight: 600; }
-        .kofi-btn { display: inline-block; background: var(--main); color: #fff; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 12px; margin: 15px 0; pointer-events: auto; }
+        /* ボタン並列配置 */
+        .sub-actions {
+            display: flex; gap: 10px; margin-top: 15px; pointer-events: auto;
+            max-width: 420px; margin-left: auto; margin-right: auto;
+        }
+        .action-link {
+            flex: 1; background: rgba(255,255,255,0.8); border: 1px solid var(--accent);
+            padding: 10px; border-radius: 10px; text-decoration: none;
+            color: var(--main); font-size: 11px; font-weight: 700; text-align: center;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        footer { 
+            margin-top: 12px; text-align: center; font-size: 9px; color: #bbb; font-weight: 600; 
+            max-width: 420px; margin-left: auto; margin-right: auto; pointer-events: auto;
+        }
+        footer a { color: inherit; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -150,11 +164,11 @@
     <div id="grid-layer"></div>
 </div>
 
-<div class="container">
+<div class="bottom-ui">
     <div class="control-panel">
         <div class="header-row">
             <h1>Gap Viewer</h1>
-            <p class="subtitle">#89</p>
+            <p class="subtitle">#89 SPACING SENSE</p>
         </div>
 
         <div class="flex-row">
@@ -179,12 +193,14 @@
         </div>
     </div>
 
-    <div style="text-align: center;">
-        <a href="https://ko-fi.com/afrorakda" target="_blank" class="kofi-btn">☕️buy me a coffee</a>
+    <div class="sub-actions">
+        <a href="https://ko-fi.com/afrorakda" target="_blank" class="action-link">☕️ buy me a coffee</a>
+        <button class="action-link" onclick="window.parent.postMessage('showModal', '*') || alert('Use Browser Menu to Install')">📱 Add to Home</button>
     </div>
 
     <footer>
-        No login / No tracking / No ads / Browser only Privacy Policy / afrorakda © 2026
+        No login / No tracking / No ads / Browser only<br>
+        <a href="https://afrorakda.com/privacy/">Privacy Policy</a> / afrorakda © 2026
     </footer>
 </div>
 
@@ -201,7 +217,7 @@
 
     function initGrid() {
         gridLayer.innerHTML = '';
-        for (let i = 0; i < 150; i++) {
+        for (let i = 0; i < 120; i++) {
             const block = document.createElement('div');
             block.className = `grid-block type-${currentType}`;
             block.innerHTML = '<div class="preview-content"></div>';
@@ -213,6 +229,7 @@
         let val = parseInt(pxInput.value) || 0;
         document.documentElement.style.setProperty('--gap-px', val);
         copyCode.innerText = `gap: ${val}px;`;
+        if (scrollActive) stopScroll(); // 操作時はスクロール停止
     }
 
     function stepGap(delta) {
@@ -230,25 +247,33 @@
     }
 
     function toggleScroll() {
+        if (scrollActive) stopScroll();
+        else startScroll();
+    }
+
+    function startScroll() {
         const btn = document.getElementById('scrollBtn');
-        scrollActive = !scrollActive;
-        btn.classList.toggle('active', scrollActive);
-        
-        if (scrollActive) {
-            scrollInterval = setInterval(() => {
-                scrollContainer.scrollTop += 1;
-                if (scrollContainer.scrollTop >= scrollContainer.scrollHeight - scrollContainer.clientHeight) {
-                    scrollContainer.scrollTop = 0;
-                }
-            }, 30);
-        } else {
-            clearInterval(scrollInterval);
-        }
+        scrollActive = true;
+        btn.classList.add('active');
+        scrollInterval = setInterval(() => {
+            scrollContainer.scrollTop += 1;
+            if (scrollContainer.scrollTop >= scrollContainer.scrollHeight - scrollContainer.clientHeight) {
+                scrollContainer.scrollTop = 0;
+            }
+        }, 30);
+    }
+
+    function stopScroll() {
+        const btn = document.getElementById('scrollBtn');
+        scrollActive = false;
+        btn.classList.remove('active');
+        clearInterval(scrollInterval);
     }
 
     function clearAll() {
         pxInput.value = '';
         pxInput.focus();
+        updateGap();
     }
 
     async function copyCSS() {
