@@ -13,13 +13,10 @@
             --main: #333;
             --bg: #fff;
             --accent: #ccc;
-            --input-bg: #fafafa;
             --radius: 15px;
-            --text-gray: #666;
             --gap-px: 24;
         }
 
-        /* 選択と長押しメニューの禁止 */
         * {
             -webkit-user-select: none;
             user-select: none;
@@ -37,250 +34,220 @@
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
             overflow: hidden;
-            position: relative;
         }
 
-        /* 背景グリッド：確実に背後に配置 */
-        #grid-layer {
+        /* 背景グリッドレイヤー */
+        #scroll-container {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             z-index: 1;
+            overflow-y: auto;
             padding: calc(var(--gap-px) * 1px);
+            scrollbar-width: none;
+        }
+        #scroll-container::-webkit-scrollbar { display: none; }
+
+        #grid-layer {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: calc(var(--gap-px) * 1px);
-            pointer-events: none;
         }
 
         .grid-block {
-            background: #eee;
-            border: 1px solid #ddd;
+            background: #e0e0e0;
+            border: 2px solid #bbb;
             border-radius: 8px;
             width: 100%;
             aspect-ratio: 1/1;
-            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
         }
+
+        /* プレビューコンテンツ */
+        .preview-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: bold; color: #888; }
+        .grid-block.type-text .preview-content::after { content: 'Lorem ipsum dolor sit amet, consectetur adipiscing.'; }
+        .grid-block.type-image { background: #ccc; border-color: #999; }
+        .grid-block.type-image .preview-content::after { content: 'IMAGE'; font-size: 14px; opacity: 0.5; }
 
         .container {
             width: 100%;
             max-width: 420px;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
+            padding: 15px;
             position: relative;
-            z-index: 10; /* グリッドより前面 */
+            z-index: 10;
+            pointer-events: none;
         }
 
+        /* 極小化したコントロールパネル */
         .control-panel {
             background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
-            padding: 30px 20px;
+            padding: 15px;
             border-radius: var(--radius);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             border: 1px solid var(--accent);
-            text-align: center;
-        }
-
-        h1 { font-size: 2rem; font-weight: 800; margin: 0 0 5px 0; letter-spacing: -1px; }
-        .subtitle { font-size: 0.9rem; color: var(--text-gray); font-weight: 600; margin-bottom: 25px; }
-
-        /* 大型ステップボタン */
-        .step-panel {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-        .step-btn {
-            width: 60px; height: 60px; border-radius: 12px; border: none;
-            background: var(--main); color: #fff; font-size: 1.2rem; font-weight: 800;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            /* ズーム防止 */
-            touch-action: manipulation;
-        }
-        .step-btn:active { transform: scale(0.9); opacity: 0.8; }
-        .step-label { font-size: 0.75rem; font-weight: 800; color: var(--text-gray); text-transform: uppercase; }
-
-        .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; }
-        .input-group { flex: 1; position: relative; text-align: left; }
-        .input-label { font-size: 0.8rem; font-weight: 800; color: var(--main); margin-left: 5px; margin-bottom: 6px; display: block; }
-        
-        input {
-            width: 100%;
-            padding: 18px 35px 18px 12px;
-            border: 2px solid var(--accent);
-            border-radius: 12px;
-            background: #fff;
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--main) !important;
-            box-sizing: border-box;
-            outline: none;
-            -webkit-appearance: none;
-            -webkit-text-fill-color: var(--main) !important;
-        }
-
-        .clear-btn {
-            position: absolute; right: 8px; bottom: 12px;
-            background: none; border: none; color: #ccc;
-            font-size: 1.2rem; font-weight: 800; cursor: pointer; padding: 5px;
-        }
-
-        /* コピーバナーとトースト */
-        .copy-wrapper { position: relative; width: 100%; margin-top: 10px; }
-        .copy-banner {
-            background: var(--input-bg);
-            padding: 18px;
-            border-radius: 12px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 1.1rem;
-            font-weight: 800;
-            cursor: pointer;
-            border: 2px dashed var(--accent);
-            transition: all 0.2s;
             pointer-events: auto;
         }
-        .copy-banner:active { transform: scale(0.97); background: #eee; }
 
+        .header-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+        h1 { font-size: 1.1rem; font-weight: 900; margin: 0; letter-spacing: -0.5px; }
+        .subtitle { font-size: 0.7rem; color: #888; font-weight: 700; margin: 0; }
+
+        .flex-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+        /* 大型ステップボタン */
+        .step-btn {
+            flex: 1; height: 44px; border-radius: 10px; border: none;
+            background: var(--main); color: #fff; font-size: 1rem; font-weight: 800;
+            cursor: pointer; touch-action: manipulation;
+        }
+        .step-btn:active { transform: scale(0.95); }
+
+        .input-group { flex: 2; position: relative; }
+        input {
+            width: 100%; padding: 12px 35px 12px 10px;
+            border: 2px solid var(--accent); border-radius: 10px;
+            font-size: 1rem; font-weight: 800; outline: none;
+        }
+        .clear-btn { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #ccc; font-size: 1.2rem; cursor: pointer; }
+
+        /* Content & Scroll Switch */
+        .switch-row { display: flex; gap: 5px; margin-bottom: 12px; }
+        .toggle-btn {
+            flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid var(--accent);
+            background: #fff; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+        }
+        .toggle-btn.active { background: var(--main); color: #fff; border-color: var(--main); }
+
+        /* Copy Button */
+        .copy-wrapper { position: relative; }
+        .copy-btn {
+            width: 100%; background: #f0f0f0; padding: 12px; border-radius: 10px;
+            font-family: monospace; font-size: 0.9rem; font-weight: 800;
+            border: 1px solid var(--accent); text-align: center; cursor: pointer;
+        }
+        .copy-btn:active { background: #e0e0e0; }
+        
         .toast-local {
-            position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
-            background: var(--main); color: #fff;
-            padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 800;
+            position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+            background: var(--main); color: #fff; padding: 6px 15px;
+            border-radius: 20px; font-size: 0.75rem; font-weight: 800;
             opacity: 0; transition: opacity 0.2s; pointer-events: none;
         }
         .toast-local.active { opacity: 1; }
 
-        footer { margin-top: auto; padding-top: 40px; text-align: center; font-size: 12px; color: #777; line-height: 1.8; font-weight: 500; }
-        footer a { color: inherit; text-decoration: underline; }
-        .footer-btns { margin-top: 30px; text-align: center; }
-        .kofi-btn {
-            display: inline-block; background: var(--main); color: #fff;
-            padding: 14px 28px; border-radius: var(--radius);
-            text-decoration: none; font-weight: bold; font-size: 15px; margin-bottom: 15px;
-        }
-        .home-btn {
-            display: block; width: 70%; margin: 0 auto; background: var(--accent);
-            color: var(--main); border: none; padding: 12px;
-            border-radius: var(--radius); font-weight: 800; font-size: 14px; cursor: pointer;
-        }
-
-        #modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100;
-        }
-        .modal-content {
-            background: #fff; width: 85%; max-width: 340px; padding: 35px;
-            border-radius: var(--radius); text-align: left; position: relative;
-            color: var(--main);
-        }
-        .close-x { position: absolute; top: 15px; right: 20px; font-size: 24px; color: #888; cursor: pointer; }
+        footer { margin-top: 20px; text-align: center; font-size: 10px; color: #aaa; font-weight: 600; }
+        .kofi-btn { display: inline-block; background: var(--main); color: #fff; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 12px; margin: 15px 0; pointer-events: auto; }
     </style>
 </head>
 <body>
 
-<div id="grid-layer"></div>
+<div id="scroll-container">
+    <div id="grid-layer"></div>
+</div>
 
 <div class="container">
     <div class="control-panel">
-        <h1>Gap Viewer</h1>
-        <p class="subtitle">Visualize spacing rhythm instantly.</p>
+        <div class="header-row">
+            <h1>Gap Viewer</h1>
+            <p class="subtitle">#89</p>
+        </div>
 
-        <div class="step-label">8px Step Adjustment</div>
-        <div class="step-panel">
+        <div class="flex-row">
             <button class="step-btn" onclick="stepGap(-8)">-8</button>
+            <div class="input-group">
+                <input type="number" id="pxInput" value="24" inputmode="decimal" oninput="updateGap()">
+                <button class="clear-btn" onclick="clearAll()">×</button>
+            </div>
             <button class="step-btn" onclick="stepGap(8)">+8</button>
         </div>
 
-        <div class="input-row">
-            <div class="input-group">
-                <span class="input-label">Pixels (px)</span>
-                <input type="number" id="pxInput" value="24" inputmode="decimal" oninput="updateGap('px')">
-                <button class="clear-btn" onclick="clearAll()">×</button>
-            </div>
-            <div class="input-group">
-                <span class="input-label">REM (16px)</span>
-                <input type="number" id="remInput" value="1.5" step="0.1" inputmode="decimal" oninput="updateGap('rem')">
-            </div>
+        <div class="switch-row">
+            <button class="toggle-btn active" onclick="setType(this, 'box')">BOX</button>
+            <button class="toggle-btn" onclick="setType(this, 'text')">TEXT</button>
+            <button class="toggle-btn" onclick="setType(this, 'image')">IMG</button>
+            <button class="toggle-btn" id="scrollBtn" onclick="toggleScroll()">AUTO ↓</button>
         </div>
 
         <div class="copy-wrapper">
             <div class="toast-local" id="toast">Copied!</div>
-            <div class="copy-banner" id="copyCode" onclick="copyCSS()">
-                gap: 24px;
-            </div>
+            <div class="copy-btn" id="copyCode" onclick="copyCSS()">gap: 24px;</div>
         </div>
     </div>
 
-    <div class="footer-btns">
+    <div style="text-align: center;">
         <a href="https://ko-fi.com/afrorakda" target="_blank" class="kofi-btn">☕️buy me a coffee</a>
-        <button class="home-btn" onclick="showModal()">Add to Home Screen</button>
     </div>
 
     <footer>
-        <div>No login / No tracking / No ads / Browser only</div>
-        <div><a href="https://afrorakda.com/privacy/">Privacy Policy</a> / afrorakda © 2026</div>
+        No login / No tracking / No ads / Browser only Privacy Policy / afrorakda © 2026
     </footer>
-</div>
-
-<div id="modal" onclick="hideModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <span class="close-x" onclick="hideModal()">×</span>
-        <h3>📱 Install</h3>
-        <p>Add to your home screen.</p>
-        <p>🍏 <strong>iPhone (Safari):</strong><br>Tap Share, then Add to Home Screen.</p>
-        <p>🤖 <strong>Android (Chrome):</strong><br>Tap Menu (⋮), then Add to Home Screen.</p>
-    </div>
 </div>
 
 <script>
     const pxInput = document.getElementById('pxInput');
-    const remInput = document.getElementById('remInput');
     const gridLayer = document.getElementById('grid-layer');
+    const scrollContainer = document.getElementById('scroll-container');
     const copyCode = document.getElementById('copyCode');
     const toast = document.getElementById('toast');
+    
+    let scrollActive = false;
+    let scrollInterval;
+    let currentType = 'box';
 
-    // グリッドブロックを大量に生成
     function initGrid() {
         gridLayer.innerHTML = '';
-        for (let i = 0; i < 100; i++) {
+        for (let i = 0; i < 150; i++) {
             const block = document.createElement('div');
-            block.className = 'grid-block';
+            block.className = `grid-block type-${currentType}`;
+            block.innerHTML = '<div class="preview-content"></div>';
             gridLayer.appendChild(block);
         }
     }
 
-    function updateGap(type) {
-        let pxVal;
-        if (type === 'px') {
-            pxVal = parseFloat(pxInput.value) || 0;
-            remInput.value = (pxVal / 16).toFixed(3);
-        } else {
-            let remVal = parseFloat(remInput.value) || 0;
-            pxVal = Math.round(remVal * 16);
-            pxInput.value = pxVal;
-        }
-        applyGap(pxVal);
-    }
-
-    function stepGap(delta) {
-        let current = parseInt(pxInput.value) || 0;
-        let next = current + delta;
-        if (next < 0) next = 0;
-        pxInput.value = next;
-        updateGap('px');
-    }
-
-    function applyGap(val) {
+    function updateGap() {
+        let val = parseInt(pxInput.value) || 0;
         document.documentElement.style.setProperty('--gap-px', val);
         copyCode.innerText = `gap: ${val}px;`;
     }
 
+    function stepGap(delta) {
+        let next = (parseInt(pxInput.value) || 0) + delta;
+        if (next < 0) next = 0;
+        pxInput.value = next;
+        updateGap();
+    }
+
+    function setType(btn, type) {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentType = type;
+        initGrid();
+    }
+
+    function toggleScroll() {
+        const btn = document.getElementById('scrollBtn');
+        scrollActive = !scrollActive;
+        btn.classList.toggle('active', scrollActive);
+        
+        if (scrollActive) {
+            scrollInterval = setInterval(() => {
+                scrollContainer.scrollTop += 1;
+                if (scrollContainer.scrollTop >= scrollContainer.scrollHeight - scrollContainer.clientHeight) {
+                    scrollContainer.scrollTop = 0;
+                }
+            }, 30);
+        } else {
+            clearInterval(scrollInterval);
+        }
+    }
+
     function clearAll() {
         pxInput.value = '';
-        remInput.value = '';
         pxInput.focus();
     }
 
@@ -288,16 +255,12 @@
         try {
             await navigator.clipboard.writeText(copyCode.innerText);
             toast.classList.add('active');
-            setTimeout(() => toast.classList.remove('active'), 1500);
+            setTimeout(() => toast.classList.remove('active'), 1200);
         } catch (err) {}
     }
 
-    function showModal() { document.getElementById('modal').style.display = 'flex'; }
-    function hideModal() { document.getElementById('modal').style.display = 'none'; }
-
-    // 初期化
     initGrid();
-    updateGap('px');
+    updateGap();
 </script>
 
 </body>
