@@ -51,7 +51,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: calc(var(--gap-px) * 1px);
-            padding-bottom: 350px; /* パネルに隠れないための余白 */
+            padding-bottom: 400px; /* パネルに隠れないための十分な余白 */
         }
 
         .grid-block {
@@ -72,13 +72,13 @@
         .grid-block.type-image { background: #d0d0d0; border-color: #bbb; }
         .grid-block.type-image .preview-content::after { content: 'IMAGE'; font-size: 14px; opacity: 0.5; }
 
-        /* ボトム・コントロールセンター */
+        /* ボトム・UIユニット */
         .bottom-ui {
             position: fixed;
             bottom: 0; left: 0; width: 100%;
             z-index: 10;
             padding: 10px 15px calc(15px + env(safe-area-inset-bottom));
-            background: linear-gradient(to top, rgba(255,255,255,1) 80%, rgba(255,255,255,0));
+            background: linear-gradient(to top, rgba(255,255,255,1) 85%, rgba(255,255,255,0));
             pointer-events: none;
         }
 
@@ -139,23 +139,35 @@
         }
         .toast-local.active { opacity: 1; }
 
-        /* ボタン並列配置 */
+        /* サブアクションボタン（横並び） */
         .sub-actions {
-            display: flex; gap: 10px; margin-top: 15px; pointer-events: auto;
+            display: flex; gap: 8px; margin-top: 10px; pointer-events: auto;
             max-width: 420px; margin-left: auto; margin-right: auto;
         }
         .action-link {
-            flex: 1; background: rgba(255,255,255,0.8); border: 1px solid var(--accent);
+            flex: 1; background: rgba(255,255,255,0.85); border: 1px solid var(--accent);
             padding: 10px; border-radius: 10px; text-decoration: none;
             color: var(--main); font-size: 11px; font-weight: 700; text-align: center;
             display: flex; align-items: center; justify-content: center;
         }
+        .action-link:active { background: #eee; }
 
         footer { 
             margin-top: 12px; text-align: center; font-size: 9px; color: #bbb; font-weight: 600; 
             max-width: 420px; margin-left: auto; margin-right: auto; pointer-events: auto;
         }
         footer a { color: inherit; text-decoration: underline; }
+
+        /* モーダル */
+        #modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-content {
+            background: #fff; width: 85%; max-width: 340px; padding: 35px;
+            border-radius: var(--radius); text-align: left; position: relative; color: var(--main);
+        }
+        .close-x { position: absolute; top: 15px; right: 20px; font-size: 24px; color: #888; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -195,13 +207,23 @@
 
     <div class="sub-actions">
         <a href="https://ko-fi.com/afrorakda" target="_blank" class="action-link">☕️ buy me a coffee</a>
-        <button class="action-link" onclick="window.parent.postMessage('showModal', '*') || alert('Use Browser Menu to Install')">📱 Add to Home</button>
+        <button class="action-link" onclick="showModal()">📱 Add to Home</button>
     </div>
 
     <footer>
         No login / No tracking / No ads / Browser only<br>
         <a href="https://afrorakda.com/privacy/">Privacy Policy</a> / afrorakda © 2026
     </footer>
+</div>
+
+<div id="modal" onclick="hideModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-x" onclick="hideModal()">×</span>
+        <h3>📱 Install</h3>
+        <p>Add to your home screen.</p>
+        <p>🍏 <strong>iPhone (Safari):</strong><br>Tap Share, then Add to Home Screen.</p>
+        <p>🤖 <strong>Android (Chrome):</strong><br>Tap Menu (⋮), then Add to Home Screen.</p>
+    </div>
 </div>
 
 <script>
@@ -229,7 +251,7 @@
         let val = parseInt(pxInput.value) || 0;
         document.documentElement.style.setProperty('--gap-px', val);
         copyCode.innerText = `gap: ${val}px;`;
-        if (scrollActive) stopScroll(); // 操作時はスクロール停止
+        if (scrollActive) stopScroll();
     }
 
     function stepGap(delta) {
@@ -283,6 +305,9 @@
             setTimeout(() => toast.classList.remove('active'), 1200);
         } catch (err) {}
     }
+
+    function showModal() { document.getElementById('modal').style.display = 'flex'; }
+    function hideModal() { document.getElementById('modal').style.display = 'none'; }
 
     initGrid();
     updateGap();
